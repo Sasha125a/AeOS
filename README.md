@@ -32,7 +32,7 @@
 
 Зависимости: build-essential gcc-mingw-w64-x86-64 dosfstools mtools xorriso qemu-system-x86 ovmf git
 
-    git clone https://github.com/<you>/aeos
+    git clone https://github.com/Sasha125a/AeOS.git
     cd aeos
     make            # собирает BOOTX64.EFI + образ диска
     make run        # запускает в QEMU с OVMF
