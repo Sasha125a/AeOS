@@ -1,0 +1,12 @@
+*.o
+*.efi
+*.EFI
+*.elf
+*.img
+*.iso
+*.log
+hdd_root/
+hdd2_root/
+iso_root/
+mnt_hdd/
+esp/
