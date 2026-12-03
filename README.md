@@ -1,35 +1,107 @@
 # AeOS
 
-> A hobby x86-64 operating system written from scratch in C and assembly,
-> booting via UEFI and running a user-space window manager (`wm.elf`)
-> on top of a custom paging, VFS, and scheduler subsystem.
+> Хобби-ОС для x86-64, написанная с нуля на C и ассемблере.
+> Загружается через UEFI, использует GOP-фреймбуфер и запускает
+> пользовательский оконный менеджер (wm.elf) поверх собственных
+> подсистем: пейджинга, VFS и планировщика.
 
-![AeOS boot splash](docs/screenshots/boot-splash.png)
+![Загрузочный экран AeOS](docs/screenshots/boot-splash.png)
 
-## ✨ Features
 
-- **UEFI boot** with GOP framebuffer, boots on real hardware and QEMU/OVMF
-- **ACPI**: RSDT/XSDT parsing, FADT, MADT, IOAPIC setup, ACPI S5 shutdown
-- **Memory**: 2 MiB paging, separate kernel alloc region, runtime-services mapping
-- **Storage**: AHCI (SATA) → FAT32 → VFS with multiple mounted filesystems
-- **Userspace**: ELF loader, ring 3, syscalls, preemptive scheduler
-- **Input**: PS/2 keyboard, xHCI USB (incl. mouse)
-- **Boot splash** with centered logo and status line
-- **Log autosave**: every `uart_write_*` call is appended to a file on FAT32
-- **PCI** enumeration, QCA9377 Wi-Fi driver (work in progress)
+## ✨ Возможности
 
-## 🖼 Screenshots
+- **UEFI-загрузка** с GOP-фреймбуфером, работает на реальном железе и в QEMU/OVMF
+- **ACPI**: разбор RSDT/XSDT, FADT, MADT, настройка IOAPIC, выключение по ACPI S5
+- **Память**: 2 МиБ пейджинг, отдельный регион для kernel alloc, маппинг runtime-сервисов
+- **Хранилище**: AHCI (SATA) -> FAT32 -> VFS с поддержкой нескольких смонтированных ФС
+- **Пользовательский режим**: ELF-загрузчик, ring 3, системные вызовы, вытесняющий планировщик
+- **Ввод**: PS/2-клавиатура, xHCI USB (включая мышь)
+- **Загрузочный экран** с центрированным логотипом и строкой статуса
+- **Автосохранение логов**: каждый вызов uart_write_* дописывается в файл на FAT32
+- **PCI**-энумерация, драйвер Wi-Fi QCA9377 (в работе)
 
-| Boot splash | Window manager |
+
+## 🖼 Скриншоты
+
+| Загрузочный экран | Оконный менеджер |
 |---|---|
 | ![](docs/screenshots/boot-splash.png) | ![](docs/screenshots/wm.png) |
 
-## 🚀 Building & running
 
-Dependencies: `clang`/`gcc`, `nasm`, `qemu-system-x86_64`, `ovmf`, `mtools`.
+## 🚀 Сборка и запуск
 
-```bash
-git clone https://github.com/<you>/aeos
-cd aeos
-make            # builds BOOTX64.EFI + disk image
-make run        # runs in QEMU with OVMF
+Зависимости: clang/gcc, nasm, qemu-system-x86_64, ovmf, mtools.
+
+    git clone https://github.com/<you>/aeos
+    cd aeos
+    make            # собирает BOOTX64.EFI + образ диска
+    make run        # запускает в QEMU с OVMF
+
+Ожидаемый вывод: выбран GOP-режим, напечатана карта памяти,
+инициализированы подсистемы, запущен wm.elf с последнего
+смонтированного FAT32-раздела.
+
+
+## 🧱 Архитектура
+
+    +-----------------------------+
+    |         wm.elf (ring 3)     |
+    +-----------------------------+
+    |  syscalls  |  планировщик   |
+    +-----------------------------+
+    |  VFS  |  FAT32  |  ELF      |
+    +-----------------------------+
+    |  AHCI |  xHCI   |  PCI      |
+    +-----------------------------+
+    |  пейджинг | прерывания | ACPI |
+    +-----------------------------+
+    |      UEFI (GOP, карта памяти)|
+    +-----------------------------+
+
+Подробнее — в docs/architecture.md.
+
+
+## 📚 Как писать программы для ring 3
+
+В AeOS есть небольшой SDK и документ, описывающий ABI системных вызовов:
+docs/ring3.md. В нём описано:
+
+- layout ELF, который ожидает elf_exec
+- номера системных вызовов и соглашение о вызовах
+- как собрать программу, которую найдёт boot_exec_from_last_fs
+
+
+## ✅ Статус
+
+| Подсистема | Статус |
+|---|---|
+| UEFI-загрузка + GOP | ✅ |
+| ACPI (FADT/MADT/XSDT, S5) | ✅ |
+| Пейджинг (2 МиБ) | ✅ |
+| AHCI + FAT32 + VFS | ✅ |
+| ELF + ring 3 + системные вызовы | ✅ |
+| Планировщик | ✅ |
+| PS/2-клавиатура | ✅ |
+| xHCI USB + мышь | ✅ |
+| PCI-энумерация | ✅ |
+| Wi-Fi QCA9377 | 🚧 в работе |
+| Пиксельные форматы BitMask/BltOnly | ❌ не поддерживаются |
+
+
+## ⚠️ Известные ограничения
+
+- Карта памяти прошивки должна помещаться в 16 КиБ дескрипторов
+- Поддерживаются только 8-битные GOP-форматы RGB/BGR
+- SMP пока нет (один CPU)
+- Драйвер Wi-Fi не завершён
+
+
+## 📄 Лицензия
+
+MIT
+
+
+## 📬 Контакты
+
+- VK: <ссылка на сообщество>
+- GitHub Issues: <ссылка>
